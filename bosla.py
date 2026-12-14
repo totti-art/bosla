@@ -11,7 +11,7 @@
 #     2) ينزّل صور الموقع وبياناته من رابط الموقع إلى مجلد bosla_files جنبه.
 #   بعدها تطلع نافذة بوصلة بكل أقسام الموقع: الاختبار برحلة السفينة، والنتيجة،
 #   والمسارات، والأطلس بالكرة الأرضية، ودفتر القبطان، وبرنامج بايثون،
-#   ومراحل المشروع، ولوحة المرشدة، والموقع والمعرض، ووضع العرض.
+#   ومراحل المشروع، ولوحة المرشدة، والموقع والمعرض.
 #   وزر «افتحي الموقع» في النافذة يفتح موقع بوصلة في المتصفح.
 #
 # دليل التعليقات:
@@ -21,7 +21,7 @@
 #
 # توزيع العمل:
 #   تولين (القائدة): فكرة المشروع، تقسيم المهام، جمع ملفات البنات ومراجعتها،
-#                   توجيه شكل الموقع والنافذة ووضع العرض، ومسؤولة عن show_welcome و main
+#                   توجيه شكل الموقع والنافذة، ومسؤولة عن show_welcome و main
 #   لجين : سؤالين، ask_question و run_test، والمخطط الانسيابي
 #   وجود : سؤالين، ومسؤولة عن add_points و find_best_track
 #   الين : سؤالين، show_results و track_tips (نصوص النصائح)، والهوية البصرية والشعار
@@ -1672,7 +1672,6 @@ class BoslaApp(ctk.CTk):
         self.board_demo = False
         self.atlas_view = None
         self.voyage = None
-        self.show = None
         self.globe = None         # الكرة الأرضية: نجهزها أول مرة نفتح الأطلس
 
         self.title("بوصلة | Bosla")
@@ -1872,10 +1871,6 @@ class BoslaApp(ctk.CTk):
                       hover_color=FOREST_DARK, border_width=1, border_color=SAGE,
                       text_color=CREAM, font=self.font(13, True),
                       command=self.close_app).pack(side="bottom", fill="x", padx=14, pady=(6, 14))
-        ctk.CTkButton(side, text="وضع العرض", height=38, corner_radius=19,
-                      fg_color=CREAM, hover_color=BEIGE, text_color=FOREST,
-                      font=self.font(14, True),
-                      command=self.start_show).pack(side="bottom", fill="x", padx=14, pady=(6, 0))
         ctk.CTkButton(side, text="افتحي الموقع", height=38, corner_radius=19,
                       fg_color=OUD, hover_color=OUD_DARK, text_color=CREAM,
                       font=self.font(14, True),
@@ -3517,13 +3512,6 @@ class BoslaApp(ctk.CTk):
             self.refresh_stats()
         self.after(1500, self.poll_news)
 
-    def start_show(self):
-        if self.show is not None:
-            try:
-                self.show.destroy()
-            except Exception:
-                pass
-        self.show = Presentation(self)
 
 
 
@@ -4446,309 +4434,6 @@ class AtlasView:
                 except Exception:
                     pass
         self.job = self.render_job = None
-
-
-# ==================================================
-#   [AI] وضع العرض: شرائح بملء الشاشة مثل الباوربوينت
-# ==================================================
-
-class Presentation(ctk.CTkToplevel):
-
-    def __init__(self, app):
-        super().__init__(app)
-        self.app = app
-        self.configure(fg_color=FOREST)
-        self.title("بوصلة · وضع العرض")
-        self.attributes("-fullscreen", True)
-        self.bind("<Escape>", lambda event: self.close())
-        self.bind("<Right>", lambda event: self.move(-1))
-        self.bind("<Left>", lambda event: self.move(1))
-        self.bind("<space>", lambda event: self.move(1))
-        self.protocol("WM_DELETE_WINDOW", self.close)
-        self.slides = [(self.cover, 7), (self.problem, 9), (self.solution, 10), (self.quiz, 16),
-                       (self.result, 10), (self.atlas, 34), (self.built, 13), (self.python, 26),
-                       (self.team, 10)]
-        self.index = -1
-        self.slide = None
-        self.jobs = []
-        self.extra = None
-        self.curtain = ctk.CTkFrame(self, fg_color=OUD, corner_radius=0)
-        self.bottom = ctk.CTkFrame(self, fg_color=FOREST_DARK, corner_radius=0, height=6)
-        self.bottom.place(relx=0, rely=1, relwidth=1, anchor="sw")
-        self.progress = ctk.CTkFrame(self.bottom, fg_color=ROSE, corner_radius=0, height=6)
-        self.hint = ctk.CTkLabel(self, text="Esc للخروج  ·  الأسهم للتنقل", font=app.font(11),
-                                 text_color=SAGE)
-        self.hint.place(relx=0.02, rely=0.985, anchor="sw")
-        self.after(150, lambda: self.move(1))
-        self.after(200, self.focus_force)
-
-    def later(self, ms, func, *args):
-        job = self.after(ms, func, *args)
-        self.jobs.append(job)
-
-    def clear(self):
-        for job in self.jobs:
-            try:
-                self.after_cancel(job)
-            except Exception:
-                pass
-        self.jobs = []
-        if self.extra is not None:
-            try:
-                self.extra.stop()
-            except Exception:
-                pass
-            self.extra = None
-        self.app.stop_program()
-        if self.slide is not None:
-            self.slide.destroy()
-
-    def move(self, step):
-        nxt = self.index + step
-        if nxt >= len(self.slides):
-            nxt = 0
-        if nxt < 0:
-            return
-        self.wipe(0, nxt)
-
-    def wipe(self, k, nxt):
-        # ستارة عودية تغطي الشريحة وتنكشف عن الشريحة الجديدة
-        steps = 8
-        if k <= steps:
-            self.curtain.place(relx=1 - k / steps, rely=0, relwidth=1, relheight=1)
-            self.curtain.lift()
-            self.after(18, self.wipe, k + 1, nxt)
-            return
-        if k == steps + 1:
-            self.show_slide(nxt)
-            self.curtain.lift()
-        j = k - steps - 1
-        if j <= steps:
-            self.curtain.place(relx=-j / steps, rely=0, relwidth=1, relheight=1)
-            self.after(18, self.wipe, k + 1, nxt)
-        else:
-            self.curtain.place_forget()
-
-    def show_slide(self, i):
-        self.clear()
-        self.index = i
-        self.slide = ctk.CTkFrame(self, fg_color=CREAM, corner_radius=0)
-        self.slide.place(relx=0, rely=0, relwidth=1, relheight=1)
-        build, seconds = self.slides[i]
-        build(self.slide)
-        self.bottom.lift()
-        self.hint.lift()
-        self.t0 = time.time()
-        self.duration = seconds
-        self.tick()
-
-    def tick(self):
-        k = min(1.0, (time.time() - self.t0) / self.duration)
-        self.progress.place(relx=1, rely=0, relwidth=max(k, 0.001), relheight=1, anchor="ne")
-        if k >= 1:
-            self.move(1)
-        else:
-            self.later(200, self.tick)
-
-    def close(self):
-        self.clear()
-        self.app.show = None
-        self.destroy()
-
-    # ---------- الشرائح ----------
-
-    def big(self, parent, words, size, color=FOREST, title=True):
-        return ctk.CTkLabel(parent, text=words, font=self.app.font(size, True, title),
-                            text_color=color, justify="center", wraplength=1100)
-
-    def cover(self, s):
-        s.configure(fg_color=FOREST)
-        box = ctk.CTkFrame(s, fg_color="transparent")
-        box.place(relx=0.5, rely=0.47, anchor="center")
-        logo = os.path.join(BASE, "assets", "logo.png")
-        if os.path.isfile(logo):
-            image = ctk.CTkImage(light_image=Image.open(logo), size=(220, 213))
-            s.image = image
-            ctk.CTkLabel(box, image=image, text="").pack()
-        self.big(box, "بوصلة", 96, CREAM).pack()
-        self.big(box, "ما تختار عنك.. تدلّك", 30, BEIGE, False).pack()
-        self.big(box, "فريق سُهيل · قروب 5 · كلاس 101", 20, SAGE, False).pack(pady=(18, 0))
-
-    def problem(self, s):
-        box = ctk.CTkFrame(s, fg_color="transparent")
-        box.place(relx=0.5, rely=0.45, anchor="center")
-        self.big(box, "المشكلة", 26, OUD, False).pack()
-        self.big(box, "أي مسار أختار؟", 80).pack()
-        self.big(box, "طلاب أول ثانوي لازم يختارون مسار السنة الجاية من بين خمسة مسارات، وكثير منهم "
-                      "محتار وما يعرف وش يناسبه.", 26, INK, False).pack(pady=(10, 26))
-        row = ctk.CTkFrame(box, fg_color="transparent")
-        row.pack()
-        for t in ALL:
-            ctk.CTkLabel(row, text=t, fg_color=TCOL[t], text_color=CREAM, corner_radius=22,
-                         height=46, padx=20, font=self.app.font(20, True)).pack(side="right", padx=6)
-
-    def solution(self, s):
-        box = ctk.CTkFrame(s, fg_color="transparent")
-        box.place(relx=0.5, rely=0.45, anchor="center")
-        self.big(box, "الحل", 26, OUD, False).pack()
-        self.big(box, "بوصلة تدلّك", 72).pack(pady=(0, 24))
-        steps = [("تجاوب ثمانية أسئلة", "عن ميولك، كل خيار يرجع لمسار"),
-                 ("نحسب", "كل إجابة نقطة لمسارها، ونحسب نسبة كل مسار"),
-                 ("تعرف مسارك", "لو تقارب أعلى مسارين ننصحك بالمسار العام")]
-        row = ctk.CTkFrame(box, fg_color="transparent")
-        row.pack()
-        for k in range(3):
-            c = ctk.CTkFrame(row, fg_color=PAPER, corner_radius=24, border_width=1,
-                             border_color=LINE, width=340, height=220)
-            c.pack(side="right", padx=12)
-            c.pack_propagate(False)
-            ctk.CTkLabel(c, text=str(k + 1), width=56, height=56, corner_radius=28,
-                         fg_color=FOREST, text_color=CREAM,
-                         font=self.app.font(26, True)).pack(pady=(24, 8))
-            self.big(c, steps[k][0], 28).pack()
-            ctk.CTkLabel(c, text=steps[k][1], font=self.app.font(17), text_color=MUTED,
-                         wraplength=290, justify="center").pack(pady=(4, 0))
-
-    def quiz(self, s):
-        self.big(s, "مباشر · رحلة الاختبار: السفينة تتبع البوصلة", 26, OUD, False).pack(pady=(50, 16))
-        voyage = Voyage(self.app, s, 1100)
-        voyage.frame.pack()
-        self.extra = voyage
-        question = self.big(s, "", 34)
-        question.pack(pady=(30, 8))
-        answer = ctk.CTkLabel(s, text="", font=self.app.font(24, True), text_color=CREAM,
-                              fg_color=FOREST, corner_radius=20, height=50, padx=24)
-        sample = CONTENT["SAMPLE"]
-
-        def step(i):
-            if i >= len(sample):
-                voyage.dock(find_best_track(self.sample_scores()))
-                question.configure(text="وصلت السفينة!")
-                answer.pack_forget()
-                return
-            q = questions[i]
-            question.configure(text=str(i + 1) + ". " + q["text"])
-            answer.configure(text=q["options"][sample[i]])
-            answer.pack(pady=8)
-            voyage.sail(sample[:i + 1])
-            self.later(1700, step, i + 1)
-        step(0)
-
-    def sample_scores(self):
-        scores = {}
-        for t in T:
-            scores[t] = 0
-        for i in range(len(questions)):
-            add_points(scores, questions[i], CONTENT["SAMPLE"][i])
-        return scores
-
-    def result(self, s):
-        result = compute_result(CONTENT["SAMPLE"], "سارة")
-        box = ctk.CTkFrame(s, fg_color="transparent")
-        box.place(relx=0.5, rely=0.46, anchor="center")
-        self.big(box, "النتيجة: نسبة كل مسار ونصائحه", 24, OUD, False).pack()
-        self.big(box, "يا سارة، رست سفينتك عند", 30, MUTED, False).pack(pady=(10, 0))
-        self.big(box, result["best"], 70, TCOL[result["best"]]).pack()
-        for item in result["percents"]:
-            line = ctk.CTkFrame(box, fg_color="transparent", width=900, height=46)
-            line.pack(pady=4)
-            line.pack_propagate(False)
-            ctk.CTkLabel(line, text=item["t"], font=self.app.font(20, True), text_color=INK,
-                         width=260, anchor="e").pack(side="right")
-            self.app.bar(line, item["p"] / 100, TCOL[item["t"]], 18, grow=True).pack(
-                side="right", fill="x", expand=True, padx=14)
-            ctk.CTkLabel(line, text="%.1f%%" % item["p"], font=self.app.font(20, True),
-                         text_color=MUTED, width=90).pack(side="right")
-
-    def atlas(self, s):
-        s.configure(fg_color=NIGHT)
-        self.big(s, "مباشر · أطلس بوصلة: أين تدرس وأين تعمل حول العالم", 24, BEIGE,
-                 False).pack(pady=(30, 10))
-        track = compute_result(CONTENT["SAMPLE"], "سارة")["best"]
-        view = AtlasView(self.app, s, track, "study", compact=True, size=(1100, 720))
-        view.frame.pack_configure(anchor="center")
-        self.extra = view
-        self.later(2200, view.toggle_tour)
-
-    def built(self, s):
-        box = ctk.CTkFrame(s, fg_color="transparent")
-        box.place(relx=0.5, rely=0.5, anchor="center")
-        self.big(box, "كيف بنيناه: المخطط الانسيابي", 40).pack(pady=(0, 16))
-        row = ctk.CTkFrame(box, fg_color="transparent")
-        row.pack()
-        flow = site_image("flowchart.jpg")
-        if os.path.isfile(flow):
-            img = Image.open(flow).convert("RGB")
-            w = 900
-            h = int(img.height * w / img.width)
-            image = ctk.CTkImage(light_image=img.resize((w, h), Image.LANCZOS), size=(w, h))
-            s.image = image
-            ctk.CTkLabel(row, image=image, text="").pack(side="left", padx=20)
-        checks = ctk.CTkFrame(row, fg_color="transparent")
-        checks.pack(side="right", padx=20)
-        for words in ["نتحقق من الإجابة كنص قبل int()", "الاختيار يُقارن كنص str",
-                      "total = مجموع النقاط", "قاعدة المسار العام مجربة على 10 حالات"]:
-            ctk.CTkLabel(checks, text="✓  " + words, font=self.app.font(22, True),
-                         text_color=FOREST, anchor="e").pack(fill="x", pady=10)
-
-    def python(self, s):
-        s.configure(fg_color=NIGHT)
-        self.big(s, "مباشر · البرنامج ببايثون: ثمان دوال", 26, BEIGE, False).pack(pady=(40, 16))
-        text = ctk.CTkTextbox(s, width=1100, height=640, fg_color=NIGHT, text_color=CREAM,
-                              font=self.app.font(20), border_width=0)
-        text.pack()
-        text.tag_config("r", justify="right")
-        text.tag_config("in", justify="right", foreground="#E3C48A")
-        typed = ["سارة", "1"] + [str(k + 1) for k in CONTENT["SAMPLE"]] + ["3"]
-        self.app.stop_program()
-        sim = start_session()
-        self.app.sim_id = sim
-        state = {"v": -1, "busy": False}
-
-        def poll():
-            session = SESSIONS.get(sim)
-            if session is None:
-                return
-            snap = session_snapshot(session)
-            if snap["v"] != state["v"]:
-                state["v"] = snap["v"]
-                text.configure(state="normal")
-                text.delete("1.0", "end")
-                for line in snap["lines"]:
-                    text.insert("end", line["t"], "r")
-                    if line["k"] == "prompt" and line["a"] is not None:
-                        text.insert("end", " " + line["a"], "in")
-                    text.insert("end", "\n", "r")
-                text.configure(state="disabled")
-                text.see("end")
-            if snap["waiting"] and typed and not state["busy"]:
-                state["busy"] = True
-                words = typed.pop(0)
-
-                def send():
-                    state["busy"] = False
-                    session["answers"].put(words)
-                self.later(1100, send)
-            self.later(150, poll)
-        poll()
-
-    def team(self, s):
-        s.configure(fg_color=FOREST)
-        box = ctk.CTkFrame(s, fg_color="transparent")
-        box.place(relx=0.5, rely=0.46, anchor="center")
-        self.big(box, "فريق سُهيل", 26, BEIGE, False).pack()
-        self.big(box, "طاقم السفينة", 64, CREAM).pack(pady=(0, 20))
-        row = ctk.CTkFrame(box, fg_color="transparent")
-        row.pack()
-        for name, role, fns in CONTENT["BADGES"]:
-            c = ctk.CTkFrame(row, fg_color=CREAM, corner_radius=26, width=260, height=230)
-            c.pack(side="right", padx=10)
-            c.pack_propagate(False)
-            self.big(c, name, 40).pack(pady=(30, 0))
-            ctk.CTkLabel(c, text=role, font=self.app.font(18, True), text_color=OUD).pack()
-            ctk.CTkLabel(c, text=fns, font=self.app.font(14), text_color=MUTED).pack(pady=(14, 0))
-        self.big(box, "شكرًا لكم", 54, CREAM).pack(pady=(30, 0))
-        self.big(box, "جرّبوا بوصلة بأنفسكم · ما تختار عنك.. تدلّك", 20, BEIGE, False).pack()
 
 
 # ==================================================
