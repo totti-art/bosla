@@ -1843,11 +1843,13 @@ class BoslaApp(ctk.CTk):
         side.grid(row=0, column=1, sticky="ns")
         side.pack_propagate(False)
         logo_path = os.path.join(BASE, "assets", "logo.png")
+        # الشعار مكتوب فيه «بوصلة»، فما نكتب الاسم مرة ثانية تحته
         if os.path.isfile(logo_path):
-            self.logo = ctk.CTkImage(light_image=Image.open(logo_path), size=(78, 76))
-            ctk.CTkLabel(side, image=self.logo, text="").pack(pady=(20, 0))
-        ctk.CTkLabel(side, text="بوصلة", font=self.font(30, True, True),
-                     text_color=CREAM).pack()
+            self.logo = ctk.CTkImage(light_image=Image.open(logo_path), size=(112, 109))
+            ctk.CTkLabel(side, image=self.logo, text="").pack(pady=(20, 4))
+        else:
+            ctk.CTkLabel(side, text="بوصلة", font=self.font(30, True, True),
+                         text_color=CREAM).pack()
         ctk.CTkLabel(side, text="ما تختار عنك.. تدلّك", font=self.font(12),
                      text_color=BEIGE).pack(pady=(0, 12))
 
