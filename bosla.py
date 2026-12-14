@@ -1434,6 +1434,7 @@ ALL = T + [GEN]
 SHORT = CONTENT["SHORT"]
 TCOL = CONTENT["TCOL"]
 PLAN = CONTENT["PLAN"]
+SUBJ = CONTENT["SUBJ"]   # المواد اللي تدرسها البنت في كل مسار واللي ما تدرسها
 DAY = CONTENT["DAY"]
 TIEQ = CONTENT["TIEQ"]
 ATLAS, UNI, CT = DATA["ATLAS"], DATA["UNI"], DATA["CT"]
@@ -1928,7 +1929,7 @@ class BoslaApp(ctk.CTk):
         self.text(body, "لطالبات أول ثانوي", 14, OUD, True).pack(fill="x")
         self.text(body, "اعرفي أي مسار ثانوي يناسبك، في دقيقتين", 38, FOREST, True, True,
                   wrap=560).pack(fill="x", pady=(4, 6))
-        self.text(body, "ثمانية أسئلة عن اهتماماتك، وتطلع لك نسبة كل مسار مع السبب.", 16,
+        self.text(body, "ثمانية أسئلة تجيب عنها لتظهر لك المسار الأنسب.", 16,
                   MUTED, wrap=560).pack(fill="x")
         if self.user_name:
             self.text(body, "هلا والله يا " + self.user_name, 16, FOREST, True).pack(fill="x",
@@ -1944,7 +1945,7 @@ class BoslaApp(ctk.CTk):
         if self.user_name:
             self.name_entry.insert(0, self.user_name)
         self.name_entry.bind("<Return>", lambda event: self.begin())
-        self.button(line, "ابدئي الاختبار", self.begin, "main").pack(side="right", padx=(0, 10))
+        self.button(line, "لنبدأ", self.begin, "main").pack(side="right", padx=(0, 10))
         self.name_error = self.text(body, message, 14, OUD, True)
         self.name_error.pack(fill="x", pady=(8, 0))
         under = self.row(body)
@@ -1976,7 +1977,7 @@ class BoslaApp(ctk.CTk):
         self.heading(page, "كيف تشتغل بوصلة؟", 26).pack(fill="x", pady=(26, 10))
         steps = self.row(page)
         steps.pack(fill="x")
-        items = [("جاوبي ثمانية أسئلة", "عن وقت فراغك، والمواد اللي تحبينها، وأحلامك."),
+        items = [("أجيبي على ثمانية أسئلة", "عن وقت فراغك، والمواد اللي تحبينها، وأحلامك."),
                  ("بوصلة تحسب ميولك", "كل إجابة تعطي نقطة لمسار، ونحسب نسبة كل مسار."),
                  ("اعرفي مسارك", "مع السبب وأقوى التخصصات فيه. ولو تقاربت ميولك ننصحك بالمسار العام.")]
         for column in range(3):
@@ -2028,7 +2029,7 @@ class BoslaApp(ctk.CTk):
                                                                                  padx=(0, 10))
         self.text(inner, "جاهزة تعرفين مسارك؟", 28, CREAM, True, True).pack(fill="x")
         self.text(inner, "دقيقتين، وبدون تسجيل.", 15, BEIGE).pack(fill="x")
-        self.button(inner, "ابدئي الاختبار", self.begin_from_end, "main").pack(anchor="e",
+        self.button(inner, "لنبدأ", self.begin_from_end, "main").pack(anchor="e",
                                                                               pady=(10, 4))
         self.text(inner, "النتيجة استرشادية، واستشيري المرشدة الطلابية قبل ما تقررين.", 12,
                   SAGE).pack(fill="x")
@@ -2299,6 +2300,8 @@ class BoslaApp(ctk.CTk):
             self.text(inner, str(k + 1) + ".  " + PLAN[best][k], 14, INK, wrap=820).pack(fill="x",
                                                                                      pady=2)
 
+        self.subjects_block(inner, best, title=True)
+
         self.majors_section(page, best, compact=False)
         self.button(page, "شوف أين تدرس وتعمل حول العالم", lambda: self.show_atlas(best),
                     "green", 260).pack(anchor="e", pady=(10, 0))
@@ -2319,6 +2322,21 @@ class BoslaApp(ctk.CTk):
         self.result_msg.pack(fill="x", pady=(10, 0))
         self.book_box = self.row(page)
         self.book_box.pack(fill="x")
+
+    def subjects_block(self, parent, track, title=False):
+        # [AI] المواد اللي تدرسها البنت في الثانوي، واللي ما تدرسها في هالمسار
+        data = SUBJ.get(track)
+        if not data:
+            return
+        if title:
+            self.heading(parent, "موادك في الثانوي", 18).pack(fill="x", pady=(18, 6))
+        self.text(parent, "✓  مواد بتدرسينها في الثانوي: " + "، ".join(data["yes"]), 14, FOREST,
+                  True, wrap=820).pack(fill="x", pady=(6, 2))
+        others = "، ".join(data["no"])
+        if data.get("note"):
+            others = data["note"] + " " + others
+        self.text(parent, "✗  مواد ما بتدرسينها في هالمسار: " + others, 14, OUD, True,
+                  wrap=820).pack(fill="x", pady=(2, 2))
 
     def majors_section(self, parent, track, compact):
         # أقوى 5 تخصصات ورواتبها (نفس أشرطة الموقع)
@@ -2604,8 +2622,7 @@ class BoslaApp(ctk.CTk):
             inner = self.inside(box)
             self.text(inner, t, 28, TCOL[t], True, True).pack(fill="x")
             subjects, majors = self.tips.get(t, ["", ""])
-            self.text(inner, "أبرز المواد: " + subjects, 15, INK, wrap=860).pack(fill="x",
-                                                                              pady=(6, 2))
+            self.subjects_block(inner, t)
             self.text(inner, "تخصصات بعد الثانوية: " + majors, 14, MUTED, wrap=860).pack(fill="x")
             self.text(inner, "أقوى 5 تخصصات وراتبها الشهري:", 15, OUD, True).pack(fill="x",
                                                                               pady=(12, 4))

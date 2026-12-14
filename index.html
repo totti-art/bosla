@@ -71,6 +71,18 @@ html body .sign .signlogo{display:block;width:74px;height:auto;margin:6px auto -
 @media(max-width:980px){html body .sign{display:flex;align-items:center;gap:8px}html body .sign .signlogo{display:block;width:40px;margin:0}html body .sidex{margin-inline-start:auto}}
 @media(max-width:760px){html body .h2logo{top:22px;left:18px;width:96px}html body .h2eye{min-height:96px;align-items:flex-start;padding-top:6px}html body .sign .signlogo{width:36px}}
 </style>
+<style>
+.subj{margin:12px 0 4px}
+.subj h4{display:flex;align-items:center;gap:8px;margin:12px 0 8px;font:700 15px "IBM Plex Sans Arabic",sans-serif;color:var(--g)}
+.subj h4 i{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-style:normal;font-size:13px;background:var(--g);color:var(--c)}
+.subj h4.no{color:var(--o)}.subj h4.no i{background:var(--o)}
+.subj ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.subj li{padding:4px 11px;border-radius:999px;font-size:13.5px;background:rgba(53,77,61,.09);color:var(--g);border:1px solid rgba(53,77,61,.18)}
+.subj ul.no li{background:rgba(107,38,56,.06);color:var(--o);border-color:rgba(107,38,56,.2)}
+.subj .snote{margin:6px 0 0;font-size:13px;color:var(--mut)}
+.rsubj{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line)}
+.rsubj h3{margin:0;font:700 20px/1.4 Amiri,serif;color:var(--g)}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -396,8 +408,8 @@ html body .sign .signlogo{display:block;width:74px;height:auto;margin:6px auto -
 <div class="h2copy">
 <p class="h2eye">لطالبات أول ثانوي</p>
 <h1 id="h2title">اعرفي أي <span class="h2u">مسار</span> ثانوي يناسبك، في دقيقتين</h1>
-<p class="h2sub">ثمانية أسئلة عن اهتماماتك، وتطلع لك نسبة كل مسار مع السبب.</p>
-<div class="h2cta"><a class="btn btn-main h2go" href="#quiz">ابدئي الاختبار<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a><a class="h2alt" href="#tracks">تعرّفي على المسارات الخمسة</a></div>
+<p class="h2sub">ثمانية أسئلة تجيب عنها لتظهر لك المسار الأنسب.</p>
+<div class="h2cta"><a class="btn btn-main h2go" href="#quiz">لنبدأ<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a><a class="h2alt" href="#tracks">تعرّفي على المسارات الخمسة</a></div>
 <p class="h2proof" id="h2proof"><span>بدون تسجيل</span><span>8 أسئلة</span><span>نتيجة مع السبب</span></p>
 </div>
 <img class="h2logo" src="logo-full.webp" alt="شعار بوصلة" width="900" height="873" decoding="async">
@@ -416,7 +428,7 @@ html body .sign .signlogo{display:block;width:74px;height:auto;margin:6px auto -
 <section class="h2steps" aria-labelledby="h2st">
 <div class="h2head"><h2 id="h2st">كيف تشتغل بوصلة؟</h2></div>
 <ol>
-<li class="sr" style="--k:0"><span class="n">1</span><b>جاوبي ثمانية أسئلة</b><p>عن وقت فراغك، والمواد اللي تحبينها، وأحلامك.</p></li>
+<li class="sr" style="--k:0"><span class="n">1</span><b>أجيبي على ثمانية أسئلة</b><p>عن وقت فراغك، والمواد اللي تحبينها، وأحلامك.</p></li>
 <li class="sr" style="--k:1"><span class="n">2</span><b>بوصلة تحسب ميولك</b><p>كل إجابة تعطي نقطة لمسار، ونحسب نسبة كل مسار.</p></li>
 <li class="sr" style="--k:2"><span class="n">3</span><b>اعرفي مسارك</b><p>مع السبب وأقوى التخصصات فيه. ولو تقاربت ميولك ننصحك بالمسار العام.</p></li>
 </ol>
@@ -437,7 +449,7 @@ html body .sign .signlogo{display:block;width:74px;height:auto;margin:6px auto -
 <div class="h2endc sr">
 <h2 id="h2et">جاهزة تعرفين مسارك؟</h2>
 <p>دقيقتين، وبدون تسجيل.</p>
-<a class="btn btn-main h2go" href="#quiz">ابدئي الاختبار<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+<a class="btn btn-main h2go" href="#quiz">لنبدأ<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
 <p class="h2note">النتيجة استرشادية، واستشيري المرشدة الطلابية قبل ما تقررين.</p>
 </div>
 </section>
@@ -568,6 +580,7 @@ html body .sign .signlogo{display:block;width:74px;height:auto;margin:6px auto -
 <div class="rows" id="rows"></div>
 <div class="why" id="why"></div>
 <div class="tips" id="tips"></div>
+<div class="rsubj" id="rsubj"></div>
 <div class="diag" id="rdiag"></div>
 <div class="majors rmaj" id="rmajors"></div>
 <div class="rday" id="rday" hidden></div>
@@ -2788,6 +2801,7 @@ function afterResult(r) {
  if (r.tb && !EN.on) { const ol = $("why").querySelector("ol"); if (ol && ol.lastElementChild) ol.lastElementChild.textContent = "الفرق بينهم " + (r.hi - r.lo) + "، يعني متقاربين، فسألناك سؤال الحسم واخترتِ " + SHORT[r.tb][0] + "."; }
  if (EN.on) resultEN(r);
  dayRender(r.best);
+ const rs = $("rsubj"); if (rs) { rs.innerHTML = "<h3>موادك في الثانوي</h3>" + subjHTML(r.best); rs.hidden = EN.on; }
  const bm = $("bottlemsg"); if (bm) bm.textContent = "";
  ["rbook", "bottle"].forEach((id) => { const e = $(id); if (e) e.hidden = EN.on || demo.on; });
  applyLang();
@@ -3426,8 +3440,11 @@ $("replay").addEventListener("click", () => {
   location.hash = "python"; runSim([quiz.name || "زائر", "1", ...ans, "3"]);
 });
 
+const SUBJ = {"علوم الحاسب والهندسة": {"yes": ["الرياضيات", "الفيزياء", "الكيمياء", "علوم الأرض والفضاء", "علم البيانات", "إنترنت الأشياء", "الهندسة", "هندسة البرمجيات", "الذكاء الاصطناعي", "الأمن السيبراني", "التصميم الهندسي"], "no": ["أنظمة جسم الإنسان", "الرعاية الصحية", "مبادئ العلوم الصحية", "مقدمة في الأعمال", "الإدارة المالية", "مبادئ الاقتصاد", "مبادئ القانون", "القراءات"]}, "الصحة والحياة": {"yes": ["الأحياء", "الكيمياء", "الفيزياء", "الرياضيات", "علوم الأرض والفضاء", "مبادئ العلوم الصحية", "الرعاية الصحية", "أنظمة جسم الإنسان", "الإحصاء", "التصميم الهندسي"], "no": ["الذكاء الاصطناعي", "الأمن السيبراني", "هندسة البرمجيات", "إنترنت الأشياء", "مقدمة في الأعمال", "الإدارة المالية", "مبادئ القانون", "القراءات"]}, "إدارة الأعمال": {"yes": ["مقدمة في الأعمال", "صناعة القرار في الأعمال", "الإدارة المالية", "مبادئ الاقتصاد", "مبادئ الإدارة", "إدارة الفعاليات", "تخطيط الحملات التسويقية", "السكرتارية والإدارة المكتبية", "مبادئ القانون", "تطبيقات في القانون", "التاريخ", "الدراسات النفسية والاجتماعية"], "no": ["الفيزياء", "الكيمياء", "الأحياء", "علوم الأرض والفضاء", "الذكاء الاصطناعي", "الأمن السيبراني", "أنظمة جسم الإنسان", "القراءات"]}, "الشرعي": {"yes": ["القرآن الكريم", "التفسير", "الحديث", "الفقه", "القراءات", "الكفايات اللغوية", "الدراسات الاجتماعية", "مبادئ القانون"], "no": ["الفيزياء", "الكيمياء", "الأحياء", "علوم الأرض والفضاء", "الذكاء الاصطناعي", "الأمن السيبراني", "أنظمة جسم الإنسان", "الإدارة المالية"]}, "المسار العام": {"yes": ["الرياضيات", "الفيزياء", "الكيمياء", "الأحياء", "علوم الأرض والفضاء", "مواد المجال الاختياري في السنة الثالثة"], "no": ["الأمن السيبراني", "أنظمة جسم الإنسان", "الإدارة المالية", "القراءات"], "note": "ما فيه مواد تخصصية عميقة لمسار واحد، مثل:"}};
+function subjHTML(t) { const d = SUBJ[t]; if (!d) return ""; const li = (a) => a.map((x) => "<li>" + esc(x) + "</li>").join("");
+ return '<div class="subj"><h4><i>✓</i>مواد بتدرسينها في الثانوي</h4><ul>' + li(d.yes) + '</ul><h4 class="no"><i>✗</i>مواد ما بتدرسينها في هالمسار</h4>' + (d.note ? '<p class="snote">' + esc(d.note) + '</p>' : '') + '<ul class="no">' + li(d.no) + '</ul></div>'; }
 /* tracks: each one is an island in a framed picture */
-$("tgrid").innerHTML = [...T, GEN].map((t) => '<div class="card tcard lift"><div class="frame">' + frame(t, false) + "</div><p><b>أبرز المواد:</b> " + esc(TIPS[t][0]) + "</p><p><b>أقوى 5 تخصصات وراتبها الشهري:</b></p>" + majorsHTML(t, true) + '<a class="tlink" href="#atlas" data-t="' + esc(t) + '">أين تدرسه وتعمل فيه حول العالم</a></div>').join("") + '<div class="card tkey">' + majorsHTML(T[0]).split('<div class="mjlist">')[0].replace(/<h2[^]*?<\/h2>/, "") + '<p class="mjsrc">الأرقام تقريبية بالريال شهريًا. المصادر: ' + Object.values(SRC).map(esc).join(" · ") + "</p></div>";
+$("tgrid").innerHTML = [...T, GEN].map((t) => '<div class="card tcard lift"><div class="frame">' + frame(t, false) + "</div>" + subjHTML(t) + "<p><b>أقوى 5 تخصصات وراتبها الشهري:</b></p>" + majorsHTML(t, true) + '<a class="tlink" href="#atlas" data-t="' + esc(t) + '">أين تدرسه وتعمل فيه حول العالم</a></div>').join("") + '<div class="card tkey">' + majorsHTML(T[0]).split('<div class="mjlist">')[0].replace(/<h2[^]*?<\/h2>/, "") + '<p class="mjsrc">المواد من خطة نظام المسارات في وزارة التعليم، وممكن تختلف شوي من مدرسة لمدرسة ومن سنة لسنة. وكل المسارات تدرس مواد مشتركة مثل اللغة العربية والدراسات الإسلامية والإنجليزي وعلم البيئة.</p><p class="mjsrc">الأرقام تقريبية بالريال شهريًا. المصادر: ' + Object.values(SRC).map(esc).join(" · ") + "</p></div>";
 $("tgrid").addEventListener("click", (e) => { const a = e.target.closest(".tlink"); if (a) { atl.t = a.dataset.t; atl.m = "study"; if (atl.built) atlasLayer(false); } });
 
 /* python simulator: mirrors project.py line by line */
