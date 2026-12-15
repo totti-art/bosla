@@ -83,47 +83,64 @@ PIP_LINE = "python -m pip install customtkinter pillow numpy arabic-reshaper pyt
 
 
 def say(text):
-    # نطبع رسالة، وما نوقف لو الطرفية ما تعرف العربي
+    # [AI] رسائل الطرفية بالإنجليزي لأن الطرفية تقلب الكلام العربي، والعربي كله داخل النافذة
     try:
-        builtins.print(text)
+        builtins.print(text, flush=True)
     except Exception:
         pass
 
 
-def missing_packages():
-    missing = []
-    for module_name, package in NEEDED:
+def has_module(module_name):
+    try:
+        importlib.import_module(module_name)
+        return True
+    except Exception:
+        return False
+
+
+def pip_install(package):
+    # نثبت مكتبة وحدة بنفس بايثون اللي يشغّل الملف، ولو رفض نجرب --user
+    command = [sys.executable, "-m", "pip", "install", "--disable-pip-version-check",
+               "--no-input", package]
+    for extra in ([], ["--user"]):
         try:
-            importlib.import_module(module_name)
-        except ImportError:
-            missing.append(package)
-    return missing
+            if subprocess.call(command + extra) == 0:
+                return True
+        except Exception:
+            return False
+    return False
 
 
 def install_packages():
-    # [AI] نثبت اللي ناقص بنفس بايثون اللي يشغّل الملف (sys.executable)
-    missing = missing_packages()
+    # [AI] أول تشغيل: نثبت اللي ناقص وحدة وحدة، فلو وحدة ما ضبطت الباقي يكمل
+    missing = [(m, p) for m, p in NEEDED if not has_module(m)]
     if not missing:
         return
-    say("أول تشغيل: نثبت المكتبات " + " و ".join(missing) + " (دقيقة أو دقيقتين)...")
-    pip = [sys.executable, "-m", "pip", "install", "--disable-pip-version-check"]
-    if subprocess.call(pip + missing) != 0:
-        subprocess.call([sys.executable, "-m", "ensurepip", "--upgrade"])
-        if subprocess.call(pip + missing) != 0:
-            subprocess.call(pip + ["--user"] + missing)
+    say("Bosla - first run: installing the libraries it needs (1-2 minutes, only once)...")
+    try:
+        if subprocess.call([sys.executable, "-m", "pip", "--version"],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) != 0:
+            subprocess.call([sys.executable, "-m", "ensurepip", "--upgrade"])
+    except Exception:
+        pass
+    for module_name, package in missing:
+        say("  installing " + package + " ...")
+        if not pip_install(package):
+            say("  could not install " + package + " - continuing without it.")
     try:
         import site
         user_site = site.getusersitepackages()
-        if user_site not in sys.path:
+        if os.path.isdir(user_site) and user_site not in sys.path:
             sys.path.append(user_site)
     except Exception:
         pass
     importlib.invalidate_caches()
+    say("Ready - opening the Bosla window...")
 
 
 def stop_with(message):
     # نطلع رسالة واضحة ونوقف
-    say("\n" + message + "\n")
+    say("\nBosla stopped - the reason is shown in the message window.\n")
     try:
         import tkinter
         from tkinter import messagebox
@@ -139,12 +156,14 @@ def stop_with(message):
 install_packages()
 try:
     import customtkinter as ctk
-    import numpy as np
     from PIL import Image, ImageDraw, ImageFont
 except ImportError:
-    stop_with("ما قدرنا نثبت المكتبات. اكتبي هذا السطر في الطرفية واضغطي Enter، وبعدها شغّلي الملف من جديد:\n"
-              + PIP_LINE)
-
+    stop_with("ما قدرنا نجهز مكتبة النافذة. تأكدي إن الإنترنت شغال وشغّلي الملف مرة ثانية.\n"
+              "ولو تكرر، اكتبي هذا السطر في الطرفية واضغطي Enter:\n" + PIP_LINE)
+try:
+    import numpy as np    # الكرة الأرضية في الأطلس
+except ImportError:
+    np = None             # بدونها يطلع الأطلس خريطة مسطحة بدل الكرة
 try:
     import qrcode
 except ImportError:
@@ -333,7 +352,7 @@ def get_site_files():
         return base
     if not SITE_URL:
         stop_with("ملفات الموقع مو موجودة. خلي هذا الملف داخل مجلد Bosla مع مجلدات site و data و fonts و assets.")
-    say("ننزّل صور الموقع وبياناته من " + SITE_URL + " (" + str(len(todo)) + " ملف)...")
+    say("Downloading Bosla images and data from " + SITE_URL + " (" + str(len(todo)) + " files, only once)...")
     done, failed = 0, []
     with ThreadPoolExecutor(6) as pool:
         jobs = {pool.submit(download_one, base, name): name for name in todo}
@@ -342,7 +361,7 @@ def get_site_files():
                 job.result()
                 done += 1
                 if done % 20 == 0 or done == len(todo):
-                    say("  نزل " + str(done) + " من " + str(len(todo)))
+                    say("  downloaded " + str(done) + " of " + str(len(todo)))
             except Exception as error:
                 failed.append(jobs[job] + ": " + str(error))
     if failed:
@@ -1225,9 +1244,9 @@ def stop_server():
 D2R = math.pi / 180
 FOV = 40 * D2R          # زاوية الكاميرا مثل الموقع
 ZMIN, ZMAX = 1.45, 5.0  # أقرب وأبعد مسافة للكاميرا (بأنصاف قطر الأرض)
-LIGHT = np.array([-0.45, 0.5, 0.78]) / np.linalg.norm([-0.45, 0.5, 0.78])
-SPACE = np.array([30, 43, 35], dtype=np.float32)       # لون الفضاء (أخضر غامق من الهوية)
-AIR = np.array([0.45, 0.68, 0.9], dtype=np.float32)    # لون الغلاف الجوي
+LIGHT = np.array([-0.45, 0.5, 0.78]) / np.linalg.norm([-0.45, 0.5, 0.78]) if np is not None else None
+SPACE = np.array([30, 43, 35], dtype=np.float32) if np is not None else None       # لون الفضاء (أخضر غامق من الهوية)
+AIR = np.array([0.45, 0.68, 0.9], dtype=np.float32) if np is not None else None    # لون الغلاف الجوي
 
 
 def rotation(lat, lon, roll):
@@ -1412,6 +1431,50 @@ def fly_path(start, end, t, bump=0.35):
     lift = math.sin(math.pi * k) * bump * max(d0, d1)
     dist = max(ZMIN, min(ZMAX, d0 + (d1 - d0) * k + lift))
     return lat0 + (lat1 - lat0) * k, lon0 + dlon * k, dist, r0 + (r1 - r0) * k
+
+
+class FlatGlobe:
+    # [AI] احتياط لو مكتبة numpy ما انثبتت: خريطة مسطحة بدل الكرة، وكل شي ثاني في الأطلس يشتغل
+
+    def __init__(self, folder):
+        earth = Image.open(os.path.join(folder, "earth.webp")).convert("RGB").resize((2048, 1024))
+        self.strip = Image.new("RGB", (2048 * 3, 1024))
+        for k in range(3):
+            self.strip.paste(earth, (2048 * k, 0))
+        self.lat, self.lon, self.dist, self.roll = 22.0, 42.0, 3.3, 0.0
+        self.clouds_on = True
+
+    def set_highlights(self, marks):
+        pass
+
+    def span(self):
+        return max(18.0, min(300.0, 95.0 * (self.dist - 1)))
+
+    def radius_px(self, height):
+        return 180 * height * 1.4 / (math.pi * self.span())
+
+    def project(self, lat, lon, width, height):
+        span_lon = self.span()
+        span_lat = span_lon * height / width
+        dlon = ((lon - self.lon + 540) % 360) - 180
+        x = width / 2 + dlon / span_lon * width
+        y = height / 2 - (lat - self.lat) / span_lat * height
+        if abs(self.roll) > 90:
+            x, y = width - x, height - y
+        return x, y, 0 <= x <= width and 0 <= y <= height
+
+    def render(self, width, height, fast=False):
+        span_lon = self.span()
+        cw = span_lon / 360 * 2048
+        ch = cw * height / width
+        cx = (self.lon + 180) / 360 * 2048 + 2048
+        cy = (90 - self.lat) / 180 * 1024
+        top = min(max(0, cy - ch / 2), max(0, 1024 - ch))
+        box = (int(cx - cw / 2), int(top), int(cx + cw / 2), int(min(1024, top + ch)))
+        img = self.strip.crop(box).resize((width, height), Image.BILINEAR)
+        if abs(self.roll) > 90:
+            img = img.rotate(180)
+        return img
 
 
 # ==================================================
@@ -1602,13 +1665,33 @@ def shaped(text):
         return text
     try:
         import arabic_reshaper
+        text = arabic_reshaper.reshape(text)
+    except Exception:
+        return text
+    try:
         try:
             from bidi import get_display
         except ImportError:
             from bidi.algorithm import get_display
-        return get_display(arabic_reshaper.reshape(text))
+        return get_display(text)
     except Exception:
-        return text
+        return right_to_left(text)
+
+
+def right_to_left(text):
+    # [AI] احتياط لو python-bidi ما انثبتت: نقلب ترتيب العربي ونخلي الأرقام والإنجليزي مثل ما هي
+    runs, cur, latin = [], "", None
+    for ch in text:
+        is_latin = ch.isascii() and ch.isalnum()
+        if latin is None or is_latin == latin or (not is_latin and not ch.isalpha() and not latin):
+            cur += ch
+            latin = is_latin if latin is None else latin
+        else:
+            runs.append((cur, latin))
+            cur, latin = ch, is_latin
+    if cur:
+        runs.append((cur, latin))
+    return "".join(r if is_l else r[::-1] for r, is_l in reversed(runs))
 
 
 def image_font(bold, size, title=False):
@@ -3714,7 +3797,7 @@ class AtlasView:
         self.layer = ATLAS[track][mode]
         self.compact = compact
         if app.globe is None:
-            app.globe = Globe(SITE)
+            app.globe = Globe(SITE) if np is not None else FlatGlobe(SITE)
         self.g = app.globe
         self.scale = widget_scale(app)
         self.W, self.H = size
